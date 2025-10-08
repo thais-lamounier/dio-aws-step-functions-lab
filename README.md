@@ -74,7 +74,7 @@ Verifiquei os logs no CloudWatch para confirmar a execução bem-sucedida e o te
 
 | Diagrama do Workflow |
 
-![Diagrama do Workflow](images/stepfunctions_graph.png)
+![dio-aws-step-functions-lab](images/stepfunctions_graph.png)
 
 ### 🔗 Referências
 
