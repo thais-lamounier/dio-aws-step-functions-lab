@@ -56,7 +56,7 @@ O fluxo exemplifica um cenário de ingestão e tratamento de dados do NOA (Natio
 
 ### 🖼️ Captura de Tela
 
-`dio-aws-step-functions-lab/images/stepfunctions_graph.png`
+![Fluxo da Step Function](dio-aws-step-functions-lab/images/stepfunctions_graph.png)
 
 *(Fluxo completo da Step Function responsável por listar, copiar e processar os dados do NOA.)*
 
