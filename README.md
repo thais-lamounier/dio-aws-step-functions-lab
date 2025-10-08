@@ -76,7 +76,6 @@ Verifiquei os logs no CloudWatch para confirmar a execução bem-sucedida e o te
 
 ![dio-aws-step-functions-lab](images/stepfunctions_graph.png)
 
-
 ### 🔗 Referências
 
 - AWS Step Functions – Documentação Oficial
