@@ -7,84 +7,70 @@ O objetivo é consolidar os conceitos aprendidos, aplicando-os em um ambiente pr
 
 ## 🎯 Objetivo do Desafio
 
-Demonstrar o uso das **AWS Step Functions** para a criação de fluxos de trabalho automatizados, integrando serviços como **AWS Lambda** e **Amazon S3**, de forma orquestrada e observável.
+Criar um **workflow serverless** que automatiza a **listagem, cópia e processamento de dados armazenados no Amazon S3**, utilizando o **AWS Step Functions** para orquestrar as etapas e o **AWS Lambda** para o processamento distribuído.
+
+O fluxo exemplifica um cenário de ingestão e tratamento de dados do NOA (National Oceanic and Atmospheric Administration), com controle de paginação, cópias paralelas e execução distribuída.
 
 ---
 
 ## ⚙️ Tecnologias Utilizadas
 
-- **AWS Step Functions** – Orquestração do workflow  
-- **AWS Lambda** – Execução de funções serverless  
-- **Amazon S3** – Armazenamento de arquivos de entrada e saída  
-- **Amazon CloudWatch** – Monitoramento e logs  
-- **Git e GitHub** – Versionamento e documentação técnica  
-
----
-
-## 🧱 Estrutura do Repositório
-
-- **README.md** → documentação detalhada do desafio  
-- **/images** → capturas de tela e diagramas  
-- **/src** → código-fonte e definições da máquina de estados  
+- **AWS Step Functions** – Orquestração do fluxo principal  
+- **Amazon S3** – Armazenamento e gerenciamento dos objetos  
+- **AWS Lambda** – Execução das funções de cópia, processamento e redução dos resultados  
+- **Amazon CloudWatch** – Monitoramento e logs de execução  
+- **AWS IAM** – Controle de permissões e papéis de execução  
 
 ---
 
 ## 🚀 Passo a Passo da Implementação
 
-### 1️⃣ Criação da Função Lambda
-Criei uma função simples em Python para processar uma entrada JSON e retornar uma mensagem de confirmação.
+1. **CheckBucketContents (`Amazon S3: ListObjectsV2`)**  
+   Lista os objetos existentes no bucket de origem.
 
-Exemplo:
-```python
-def lambda_handler(event, context):
-    name = event.get("name", "usuário")
-    return {"message": f"Execução concluída com sucesso, {name}!"}
+2. **Choice State**  
+   Verifica se há dados disponíveis.  
+   - Se o número de objetos for suficiente (`%States.input >= 1%`), inicia a cópia.  
+   - Caso contrário, segue para o processamento direto.
 
-### 2️⃣ Definição da Máquina de Estados
-Utilizei o console do AWS Step Functions para definir o fluxo em JSON:
+3. **ListObjectsInNoaBucket (`Amazon S3: ListObjectsV2`)**  
+   Lista os objetos do bucket que contém os dados do NOA.
 
-{
-  "Comment": "Exemplo de workflow com Step Functions",
-  "StartAt": "ExecutarLambda",
-  "States": {
-    "ExecutarLambda": {
-      "Type": "Task",
-      "Resource": "arn:aws:lambda:REGIAO:ID_DA_CONTA:function:NomeDaFuncao",
-      "End": true
-    }
-  }
-}
+4. **Distributed S3 copy NOA Data (Map)**  
+   Executa a **cópia distribuída** dos arquivos usando o estado `Map` para processar cada objeto individualmente:
+   - **CopyObject (`Amazon S3: Copy`)**  
 
-### 3️⃣ Teste e Execução
-Realizei a execução do workflow com uma entrada de teste:
+5. **Has next page? (Choice)**  
+   Verifica se há mais páginas de objetos (`$exists($states.input.NextCont)`):
+   - Se houver, repete a listagem com **ListObjectsInNoaBucket with pagir**.  
+   - Se não, segue para o processamento.
 
-{ "name": "Thais" }
+6. **ProcessNOAAData (Map)**  
+   Processa os arquivos copiados em paralelo, executando uma função Lambda responsável pela transformação dos dados:
+   - **Lambda Invoke (`AWS Lambda: Invoke`)**
 
-O resultado retornado foi exibido corretamente no console, validando a integração.
-
-### 4️⃣ Monitoramento
-Verifiquei os logs no CloudWatch para confirmar a execução bem-sucedida e o tempo de processamento.
-
-### 📈 Resultados e Aprendizados
-- Compreendi na prática como Step Functions simplifica a orquestração de múltiplos serviços.
-- Reforcei boas práticas de documentação e uso de GitHub para projetos técnicos.
-- Ganhei mais clareza sobre como monitorar fluxos serverless e depurar erros via CloudWatch.
-
-### 🖼️ Capturas de Tela
-
-![Diagrama do Workflow](images/stepfunctions_graph.png)
-
-### 🔗 Referências
-
-- AWS Step Functions – Documentação Oficial
-- Formação AWS – DIO
-- GitHub Markdown Guide
-- AWS Lambda Documentation
-
-### 📚 Autor: Thais
-### 📅 Data: Outubro/2025
-### 🧩 Desafio: DIO – Automação de Workflows com AWS Step Functions
-
+7. **Reducer (`AWS Lambda`)**  
+   Consolida os resultados processados e finaliza o fluxo de execução.
 
 ---
 
+### 🖼️ Captura de Tela
+
+`dio-aws-step-functions-lab/images/stepfunctions_graph.png`
+
+*(Fluxo completo da Step Function responsável por listar, copiar e processar os dados do NOA.)*
+
+---
+
+### 🔗 Referências
+
+- [AWS Step Functions – Documentação Oficial](https://docs.aws.amazon.com/step-functions/)
+- [Formação AWS – DIO](https://www.dio.me/)
+- [GitHub Markdown Guide](https://www.markdownguide.org/)
+- [AWS Lambda Documentation](https://docs.aws.amazon.com/lambda/)
+
+---
+
+### 📚 Autor: Thais  
+### 📅 Data: Outubro/2025  
+### 🧩 Desafio: DIO – Automação de Workflows com AWS Step Functions
