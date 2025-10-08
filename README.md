@@ -74,7 +74,7 @@ Verifiquei os logs no CloudWatch para confirmar a execução bem-sucedida e o te
 
 | Diagrama do Workflow                        | Execução no Console                        |
 | ------------------------------------------- | ------------------------------------------ |
-| ![Workflow](/images/diagrama-workflow.png) | ![Execução](./images/execucao-exemplo.png) |
+| /images/diagrama-workflow.png| ![Execução](./images/execucao-exemplo.png) |
 
 ### 🔗 Referências
 
