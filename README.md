@@ -72,9 +72,10 @@ Verifiquei os logs no CloudWatch para confirmar a execução bem-sucedida e o te
 
 ### 🖼️ Capturas de Tela
 
-| Diagrama do Workflow                        | Execução no Console                        |
-| ------------------------------------------- | ------------------------------------------ |
-| /images/diagrama-workflow.png| ![Execução](./images/execucao-exemplo.png) |
+| Diagrama do Workflow |
+
+![dio-aws-step-functions-lab](images/stepfunctions_graph.png)
+
 
 ### 🔗 Referências
 
